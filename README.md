@@ -15,6 +15,7 @@ JavaScript runs the theme toggle and the ⌘K command palette.
 | `pnpm test`    | Unit tests (Vitest)                            |
 | `pnpm lint`    | ESLint, including accessibility rules          |
 | `pnpm format`  | Prettier                                       |
+| `pnpm icons`   | Regenerate favicons and app icons in `public/` |
 
 ## Editing content
 
@@ -24,6 +25,7 @@ JavaScript runs the theme toggle and the ⌘K command palette.
 - **Update the now page:** edit the entries in `src/pages/now.astro` and bump `NOW_UPDATED` in
   `src/data/site.ts`.
 - **Links and contact details:** `src/data/site.ts`.
+- **Favicon and app icons:** drawn in `scripts/generate-icons.mjs`; edit it and run `pnpm icons`.
 - **Colours and fonts:** the design tokens at the top of `src/styles/global.css`, with light and
   dark values.
 
