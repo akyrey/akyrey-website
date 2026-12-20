@@ -65,12 +65,16 @@ const items: PaletteItem[] = [
       placeholder="Type a command or search…"
       autocomplete="off"
       spellcheck="false"
-      class="h-12 w-full bg-transparent font-mono text-sm text-ink placeholder:text-muted focus-visible:outline-none"
+      class="h-12 w-full bg-transparent font-mono text-base text-ink placeholder:text-muted focus-visible:outline-none sm:text-sm"
     />
-    <kbd
-      class="rounded border border-line px-1.5 font-mono text-[0.65rem] text-muted"
-      >esc</kbd
-    >
+    <form method="dialog" class="shrink-0">
+      <button
+        class="rounded border border-line px-2 py-1 font-mono text-[0.65rem] text-muted hover:border-ink hover:text-ink"
+        aria-label="Close"
+      >
+        esc
+      </button>
+    </form>
   </div>
   <ul
     id="palette-results"
