@@ -1,9 +1,19 @@
 ---
-const currentYear: number = new Date().getFullYear();
+import { SITE } from '../data/site';
+
+const year = new Date().getFullYear();
 ---
 
-<div class="text-sm opacity-40 text-center">
-    <span>&copy; {currentYear} Dario Vogogna. All Rights Reserved.</span>
-    <br />
-    <span>Inspired by <a href="https://www.craftz.dog/">Takuya Matsuyama</a></span>
-</div>
+<footer
+  class="mt-20 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-6 font-mono text-xs text-muted"
+>
+  <span>© {year} {SITE.name}</span>
+  <span>
+    built with Astro, together with Claude ·
+    <a
+      href={SITE.sourceUrl}
+      class="underline decoration-line underline-offset-4 hover:text-ink"
+      >source</a
+    >
+  </span>
+</footer>

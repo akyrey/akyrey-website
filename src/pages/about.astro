@@ -1,0 +1,138 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import portrait from '../img/me.jpg';
+
+const manSection = 'mt-10 grid gap-2 sm:grid-cols-[9rem_1fr] sm:gap-8';
+const manLabel =
+  'font-mono text-[0.8125rem] font-medium tracking-wide text-ink';
+---
+
+<BaseLayout
+  title="About"
+  description="Who Dario Vogogna is: backend lead at Skiperformance, maker of small tools, husband and father in Turin."
+>
+  <p class="font-mono text-[0.8125rem] text-muted">
+    <span class="text-accent">$</span> man akyrey
+  </p>
+
+  <header
+    class="mt-3 flex items-end justify-between gap-8 border-b border-line-strong pb-8"
+  >
+    <div>
+      <h1
+        class="text-5xl font-semibold tracking-[-0.04em] text-ink sm:text-6xl"
+      >
+        About
+      </h1>
+      <p class="mt-2 font-mono text-xs text-muted">
+        AKYREY(1) · User Commands · Turin, Italy
+      </p>
+    </div>
+    <Image
+      src={portrait}
+      alt="Dario Vogogna"
+      width={224}
+      height={224}
+      class="size-20 shrink-0 rounded-xl object-cover grayscale sm:size-28"
+    />
+  </header>
+
+  <section class={manSection} aria-labelledby="name">
+    <h2 id="name" class={manLabel}>NAME</h2>
+    <p class="text-ink-soft">
+      <strong class="text-ink">akyrey</strong>: Dario Vogogna, software engineer
+    </p>
+  </section>
+
+  <section class={manSection} aria-labelledby="synopsis">
+    <h2 id="synopsis" class={manLabel}>SYNOPSIS</h2>
+    <p class="font-mono text-sm text-ink-soft">
+      akyrey [<span class="text-accent">--backend</span>] [<span
+        class="text-accent">--side-projects</span
+      >] [<span class="text-accent">--family</span>]
+    </p>
+  </section>
+
+  <section class={manSection} aria-labelledby="description">
+    <h2 id="description" class={manLabel}>DESCRIPTION</h2>
+    <div class="prose">
+      <p>
+        I'm a full-stack developer turned backend lead, based in Turin. I like
+        working with different tech stacks and facing new problems. I tend to be
+        a problem solver, sometimes of problems I create myself.
+      </p>
+      <p>
+        I have a soft spot for <strong>optimisation</strong>: shaving a query,
+        reordering a condition, removing a step nobody needed. When something is
+        slow or awkward, I usually end up writing a tool for it, which explains
+        most of <a href="/work">my side projects</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class={manSection} aria-labelledby="history">
+    <h2 id="history" class={manLabel}>HISTORY</h2>
+    <div class="prose">
+      <p>
+        Earlier in my career I led a team of four building Angular and
+        TypeScript applications. Today I lead the backend team at <strong
+          >Skiperformance</strong
+        >, where we rewrote our legacy monolith into a <a
+          href="/work/monolith-rewrite">Laravel API and a set of services</a
+        >. I led most of that rewrite, and it's the work I'm proudest of.
+      </p>
+    </div>
+  </section>
+
+  <section class={manSection} aria-labelledby="pair">
+    <h2 id="pair" class={manLabel}>PAIRING</h2>
+    <div class="prose">
+      <p>
+        For years I kept a list of things I wanted to build: a database client
+        that opens instantly, an HTTP client that keeps requests in git, a
+        finance server for our family. With a full-time job and a family, they
+        stayed on the list.
+      </p>
+      <p>
+        That changed when I started building with <strong>Claude</strong>. I
+        bring the idea, the constraints and the taste; Claude brings speed and a
+        second pair of eyes, and we argue about the details. In a few months
+        that list turned into
+        <a href="/work">shipped software</a>, and this site was rebuilt the same
+        way.
+      </p>
+    </div>
+  </section>
+
+  <section class={manSection} aria-labelledby="environment">
+    <h2 id="environment" class={manLabel}>ENVIRONMENT</h2>
+    <div class="prose">
+      <p>
+        Married, father of one, living in Turin. I spend my working hours in
+        Neovim and tmux; the full setup is on the <a href="/uses">uses</a> page.
+      </p>
+    </div>
+  </section>
+
+  <section class={manSection} aria-labelledby="see-also">
+    <h2 id="see-also" class={manLabel}>SEE ALSO</h2>
+    <p class="font-mono text-sm">
+      <a
+        href="/work"
+        class="text-ink underline decoration-accent underline-offset-4 hover:text-accent"
+        >work(1)</a
+      >,
+      <a
+        href="/uses"
+        class="text-ink underline decoration-accent underline-offset-4 hover:text-accent"
+        >uses(5)</a
+      >,
+      <a
+        href="/now"
+        class="text-ink underline decoration-accent underline-offset-4 hover:text-accent"
+        >now(7)</a
+      >
+    </p>
+  </section>
+</BaseLayout>

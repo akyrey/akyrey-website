@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const { title, summary, stack, year, category } = project.data;
+const number = String(index + 1).padStart(2, '0');
+---
+
+<li>
+  <a
+    href={`/work/${project.id}`}
+    class="group grid grid-cols-[1.75rem_1fr_1rem] items-baseline gap-x-4 border-b border-line py-4 transition-[background-color,padding] duration-150 hover:bg-accent-soft hover:pl-2.5 sm:grid-cols-[2rem_1fr_10rem_4.5rem_1rem]"
+  >
+    <span class="font-mono text-xs text-muted">{number}</span>
+    <span>
+      <span class="text-lg font-medium tracking-tight text-ink sm:text-xl"
+        >{title}</span
+      >
+      {
+        category === 'work' && (
+          <span class="ml-2 rounded bg-accent px-1.5 py-px align-[3px] font-mono text-[0.65rem] text-accent-ink">
+            case study
+          </span>
+        )
+      }
+      <span class="mt-0.5 block text-[0.9375rem] text-muted">{summary}</span>
+    </span>
+    <span class="hidden font-mono text-xs text-muted sm:block"
+      >{stack.slice(0, 2).join(' · ')}</span
+    >
+    <span class="hidden font-mono text-xs text-muted sm:block">{year}</span>
+    <span
+      class="text-accent transition-transform duration-150 group-hover:translate-x-0.5"
+      aria-hidden="true">→</span
+    >
+  </a>
+</li>

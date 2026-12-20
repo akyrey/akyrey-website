@@ -1,0 +1,18 @@
+---
+interface Props {
+  /** The shell command shown after the prompt, e.g. "ls ./work". */
+  command: string;
+  id?: string;
+  class?: string;
+}
+
+const { command, id, class: className } = Astro.props;
+---
+
+<div class:list={['flex items-baseline justify-between gap-4', className]}>
+  <h2 id={id} class="font-mono text-[0.8125rem] font-medium text-ink">
+    <span class="text-accent" aria-hidden="true">$</span>
+    {command}
+  </h2>
+  <slot />
+</div>
