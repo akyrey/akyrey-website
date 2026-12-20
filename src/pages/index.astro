@@ -1,114 +1,147 @@
 ---
-import { Image } from "astro:assets";
-import Layout from "../layouts/Layout.astro";
-import Link from "../components/Link.astro";
-import Section from "../components/Section.astro";
-import githubImage from "../img/github-mark.png";
-import githubWhiteImage from "../img/github-mark-white.png";
-import gmailImage from "../img/gmail.png";
-import linkedinImage from "../img/linkedin.png";
-import personalImage from "../img/me.jpg";
-import twitterImage from "../img/twitter.png";
-import Container from "../components/Container.astro";
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import PromptHeading from '../components/PromptHeading.astro';
+import { featuredProjects } from '../lib/projects';
+import { SOCIALS } from '../data/site';
+
+const FEATURED_LIMIT = 5;
+
+const projects = await getCollection('projects');
+const featured = featuredProjects(projects, FEATURED_LIMIT);
+
+const facts = [
+  ['role', 'backend lead'],
+  ['stack', 'PHP, Go, Rust, TS'],
+  ['based', 'Turin, Italy'],
+  ['now', 'shipping whimbrel'],
+] as const;
+
+const tools = [
+  ['Neovim + tmux', 'editor'],
+  ['Ghostty', 'terminal'],
+  ['Ansible dotfiles', 'setup'],
+  ['Claude', 'pair'],
+] as const;
 ---
 
-<Layout title="Dario Vogogna - Homepage">
-    <Container class="max-w-xl">
-        <div class="motion-safe:animate-fadein text-center backdrop-blur p-3 mb-6 rounded-lg bg-white bg-opacity-40 dark:bg-opacity-10">
-            <span>Hello, I&apos;m a full-stack developer based in Italy!</span>
-        </div>
+<BaseLayout>
+  <section aria-labelledby="intro">
+    <button
+      type="button"
+      data-palette-open
+      class="flex w-full max-w-sm items-center gap-2.5 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-left font-mono text-[0.8125rem] text-muted transition-colors hover:border-ink"
+      aria-label="Open command palette"
+    >
+      <span class="text-accent" aria-hidden="true">❯</span>
+      <span>man akyrey</span>
+      <span class="caret h-4 w-2 bg-accent" aria-hidden="true"></span>
+      <kbd
+        data-palette-key
+        class="ml-auto rounded border border-line px-1.5 text-[0.65rem]">⌘K</kbd
+      >
+    </button>
 
-        <div class="motion-safe:animate-fadein md:flex">
-            <div class="grow">
-                <h2 class="text-4xl font-bold">Dario Vogogna</h2>
-                <p>Digital Craftsman (Developer / Artisan)</p>
-            </div>
-            <div class="shrink-0 mt-4 text-center md:mt-0 md:ml-6">
-                <div class="border-2 w-24 h-24 inline-block rounded-full overflow-hidden">
-                  <Image src={personalImage} alt="My profile picture" />
-                </div>
-            </div>
-        </div>
-        <Section class="animation-delay-100">
-            <h3 class="mt-3 mb-4 text-xl font-bold underline underline-offset-8 decoration-4 decoration-secondary">man akyrey</h3>
-            <p class="text-justify indent-2 hyphens-auto">
-                Married and father of one, I&apos;m a full-stack developer based in Turin with a passion for optimization.
-                I like working with different tech stacks and facing new problems. I tend to be a problem
-                solver, sometimes of problems I create myself.
-                I&apos;m currently working for <span class="text-tertiary outline-transparent underline-offset-4 outline-offset-2 cursor-pointer decoration-none hover:underline transition-colors ease-out duration-150">Skiperformance</span>
-                as Senior Software Engineer using PHP, Go and JavaScript.
-            </p>
-        </Section>
-        <Section class="animation-delay-200">
-            <h3 class="mt-3 mb-4 text-xl font-bold underline underline-offset-8 decoration-4 decoration-secondary">ls tools</h3>
-            <p class="text-justify indent-2 hyphens-auto">
-                I use <Link url="https://manjaro.org/" target="_blank">Manjaro Linux</Link> as my daily distro.
-                I live in my <Link url="https://wezfurlong.org/wezterm/index.html" target="_blank">Wezterm</Link> terminal using 
-                <Link url="https://github.com/tmux/tmux/wiki" target="_blank">tmux</Link> and <Link url="https://neovim.io/" target="_blank">Neovim</Link>.
-                In my <Link url="https://github.com/akyrey/dotfiles" target="_blank">dotfiles</Link> repository I have my <Link url="https://www.ansible.com/" target="_blank">Ansible</Link> scripts to setup and update my machine
-                and I usually keep my notes on <Link url="https://obsidian.md/" target="_blank">Obsidian</Link> often using <Link url="https://excalidraw.com/" target="_blank">Excalidraw</Link>
-                to visualize my ideas and create my projects workflows.
-            </p>
-        </Section>
-        <Section class="animation-delay-300">
-            <h3 class="mt-3 mb-4 text-xl font-bold underline underline-offset-8 decoration-4 decoration-secondary">./portfolio</h3>
-            <p class="text-justify indent-2 hyphens-auto">
-                <ul class="list-disc px-4">
-                    <li>
-                        <Link url="https://akyrey.gitlab.io/wedding/" target="_blank">My wedding website</Link> designed by a friend and created using Angular
-                    </li>
-                    <li>
-                        A <Link url="https://cimiteroalessandria.altervista.org/" target="_blank">website</Link> made with Laravel regarding my father arts studies
-                    </li>
-                    <li>
-                        <Link url="https://github.com/akyrey/monkey-go" target="_blank">My monkey language implementation</Link> from <Link url="https://interpreterbook.com/">"Writing an interpreter in Go"</Link>
-                    </li>
-                    <li>
-                        Some <Link url="https://github.com/akyrey/openai-example" target="_blank">AI CLI examples</Link> I've created based on some courses
-                    </li>
-                    <li>
-                        <b>WIP</b> <Link url="https://github.com/akyrey/openai-example" target="_blank">Next.js app</Link> with AI tools I'm building following another course
-                    </li>
-                    <li>
-                        <b>WIP</b> <Link url="https://github.com/akyrey/snippetbox" target="_blank">Snippetbox</Link> website created using Go
-                    </li>
-                </ul>
-            </p>
-        </Section>
-        <Section class="animation-delay-400">
-            <h3 class="mt-3 mb-4 text-xl font-bold underline underline-offset-8 decoration-4 decoration-secondary">ping</h3>
-            <p class="text-justify indent-2 hyphens-auto">
-                <ul class="list-none" role="list">
-                    <li>
-                        <Link url="https://github.com/akyrey/akyrey-website" target="_blank" class="inline-flex items-center gap-2">
-                            <Image src={githubImage} alt="GitHub logo" class="w-5 h-5 dark:hidden" />
-                            <Image src={githubWhiteImage} alt="GitHub logo" class="w-5 h-5 hidden dark:block" />
-                            <span>@akyrey</span>
-                        </Link>
-                    </li>
-                    <li>
-                        <Link url="https://it.linkedin.com/in/dario-vogogna" target="_blank" class="inline-flex items-center gap-2">
-                            <Image src={linkedinImage} alt="LinkedIn logo" class="w-5 h-5" />
-                            <span>My profile</span>
-                        </Link>
-                    </li>
-                    <li>
-                        <Link url="https://twitter.com/akyrey90" target="_blank" class="inline-flex items-center gap-2">
-                            <Image src={twitterImage} alt="Twitter logo" class="w-5 h-5" />
-                            <span>@akyrey90</span>
-                        </Link>
-                    </li>
-                    <li>
-                        <Link url="mailto:dario.vogogna@proton.me" target="_blank" class="inline-flex items-center gap-2">
-                            <Image src={gmailImage} alt="Gmail logo" class="w-5 h-5" />
-                            <span>Email me</span>
-                        </Link>
-                    </li>
-                </ul>
-            </p>
-        </Section>
-    </Container>
-</Layout>
+    <h1
+      id="intro"
+      class="mt-6 text-[3.25rem] leading-[0.95] font-semibold tracking-[-0.045em] text-ink sm:text-[5rem]"
+    >
+      Dario<br />Vogogna<span class="text-accent">.</span>
+    </h1>
+
+    <div
+      class="mt-7 grid gap-8 border-b border-line-strong pb-10 sm:grid-cols-[1.35fr_1fr]"
+    >
+      <p class="text-lg leading-relaxed text-ink-soft sm:text-[1.1875rem]">
+        I lead the backend team at Skiperformance, where we split a legacy
+        monolith into Laravel services. After hours I build desktop apps,
+        self-hosted tools for my family and editor plugins: ideas I'd parked for
+        years, finally shipped with Claude as my pair.
+      </p>
+      <dl
+        class="grid grid-cols-[auto_1fr] content-start gap-x-4 gap-y-1.5 font-mono text-[0.8125rem]"
+      >
+        {
+          facts.map(([key, value]) => (
+            <>
+              <dt class="text-muted">{key}</dt>
+              <dd class="text-ink">{value}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section aria-labelledby="work" class="mt-9">
+    <PromptHeading id="work" command="ls ./work --featured">
+      <a href="/work" class="font-mono text-xs text-accent hover:underline"
+        >all {projects.length} →</a
+      >
+    </PromptHeading>
+    <ol class="mt-2">
+      {
+        featured.map((project, index) => (
+          <ProjectRow project={project} index={index} />
+        ))
+      }
+    </ol>
+  </section>
+
+  <div class="mt-12 grid gap-10 sm:grid-cols-2">
+    <section aria-labelledby="tools">
+      <PromptHeading id="tools" command="ls tools">
+        <a href="/uses" class="font-mono text-xs text-accent hover:underline"
+          >more →</a
+        >
+      </PromptHeading>
+      <ul class="mt-3">
+        {
+          tools.map(([name, role]) => (
+            <li class="flex items-baseline justify-between border-b border-line py-2">
+              <span>{name}</span>
+              <span class="font-mono text-xs text-muted">{role}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section aria-labelledby="ping">
+      <PromptHeading id="ping" command="ping" />
+      <ul class="mt-3">
+        {
+          SOCIALS.map((social) => (
+            <li>
+              <a
+                href={social.href}
+                class="group flex items-baseline justify-between gap-4 border-b border-line py-2 hover:text-accent"
+              >
+                <span>{social.label}</span>
+                <span class="truncate font-mono text-xs text-muted group-hover:text-accent">
+                  {social.handle}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
 
 <style>
+  .caret {
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .caret {
+      animation: none;
+    }
+  }
 </style>

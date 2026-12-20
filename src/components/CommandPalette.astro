@@ -1,0 +1,301 @@
+---
+import { getCollection } from 'astro:content';
+import { toScriptJson, type PaletteItem } from '../lib/palette';
+import { sortProjects } from '../lib/projects';
+import { NAV, SOCIALS } from '../data/site';
+
+const projects = sortProjects(await getCollection('projects'));
+
+const items: PaletteItem[] = [
+  { id: 'page-home', label: 'Home', group: 'Pages', href: '/', hint: '~' },
+  ...NAV.map((link) => ({
+    id: `page-${link.label}`,
+    label: link.label[0]?.toUpperCase() + link.label.slice(1),
+    group: 'Pages',
+    href: link.href,
+    hint: link.href,
+  })),
+  ...projects.map((project) => ({
+    id: `project-${project.id}`,
+    label: project.data.title,
+    group: 'Projects',
+    href: `/work/${project.id}`,
+    hint: project.data.stack.slice(0, 2).join(' · '),
+    keywords: [...project.data.stack, project.data.summary],
+  })),
+  {
+    id: 'action-theme',
+    label: 'Toggle theme',
+    group: 'Actions',
+    action: 'toggle-theme',
+    keywords: ['dark', 'light'],
+  },
+  {
+    id: 'action-email',
+    label: 'Copy email address',
+    group: 'Actions',
+    action: 'copy-email',
+    keywords: ['contact', 'mail'],
+  },
+  ...SOCIALS.filter((s) => s.label !== 'Email').map((social) => ({
+    id: `link-${social.label.toLowerCase()}`,
+    label: `Open ${social.label}`,
+    group: 'Links',
+    href: social.href,
+    hint: social.handle,
+  })),
+];
+---
+
+<dialog
+  id="command-palette"
+  aria-label="Command palette"
+  class="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/30 backdrop:backdrop-blur-[2px]"
+>
+  <div class="flex items-center gap-3 border-b border-line px-4">
+    <span class="font-mono text-sm text-accent" aria-hidden="true">❯</span>
+    <input
+      data-palette-input
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="palette-results"
+      aria-autocomplete="list"
+      aria-label="Type a command or search"
+      placeholder="Type a command or search…"
+      autocomplete="off"
+      spellcheck="false"
+      class="h-12 w-full bg-transparent font-mono text-sm text-ink placeholder:text-muted focus-visible:outline-none"
+    />
+    <kbd
+      class="rounded border border-line px-1.5 font-mono text-[0.65rem] text-muted"
+      >esc</kbd
+    >
+  </div>
+  <ul
+    id="palette-results"
+    role="listbox"
+    aria-label="Results"
+    data-palette-list
+    class="max-h-[50vh] overflow-y-auto p-2"
+  >
+  </ul>
+  <p
+    data-palette-empty
+    hidden
+    class="px-3 py-6 text-center font-mono text-sm text-muted"
+  >
+    command not found
+  </p>
+  <p data-palette-status class="sr-only" aria-live="polite"></p>
+  <script
+    type="application/json"
+    data-palette-items
+    set:html={toScriptJson(items)}
+  />
+</dialog>
+
+<p
+  data-toast
+  role="status"
+  class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-ink px-3 py-2 font-mono text-xs text-bg opacity-0 transition-opacity duration-200 data-[visible]:opacity-100"
+>
+</p>
+
+<script>
+  import { filterItems, groupResults, type PaletteItem } from '../lib/palette';
+  import { toggleTheme } from '../lib/theme';
+  import { SITE } from '../data/site';
+
+  const TOAST_MS = 2000;
+  const GROUP_CLASS =
+    'px-3 pb-1 pt-3 font-mono text-[0.65rem] uppercase tracking-wider text-muted';
+  const OPTION_CLASS =
+    'flex cursor-pointer items-baseline justify-between gap-4 rounded-md px-3 py-2 text-[0.9375rem] aria-selected:bg-accent-soft aria-selected:text-ink';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#command-palette');
+  const input = dialog?.querySelector<HTMLInputElement>('[data-palette-input]');
+  const list = dialog?.querySelector<HTMLUListElement>('[data-palette-list]');
+  const empty = dialog?.querySelector<HTMLElement>('[data-palette-empty]');
+  const status = dialog?.querySelector<HTMLElement>('[data-palette-status]');
+  const toast = document.querySelector<HTMLElement>('[data-toast]');
+  const itemsJson =
+    dialog?.querySelector('[data-palette-items]')?.textContent ?? '[]';
+
+  const optionId = (item: PaletteItem) => `palette-${item.id}`;
+
+  function createOption(
+    item: PaletteItem,
+    index: number,
+    active: number,
+  ): HTMLLIElement {
+    const option = document.createElement('li');
+    option.id = optionId(item);
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', String(index === active));
+    option.dataset['index'] = String(index);
+    option.className = OPTION_CLASS;
+    const label = document.createElement('span');
+    label.textContent = item.label;
+    option.append(label);
+    if (item.hint) {
+      const hint = document.createElement('span');
+      hint.className = 'truncate font-mono text-xs text-muted';
+      hint.textContent = item.hint;
+      option.append(hint);
+    }
+    return option;
+  }
+
+  function createGroups(items: PaletteItem[], active: number): HTMLLIElement[] {
+    return groupResults(items).map((group, groupIndex) => {
+      const wrapper = document.createElement('li');
+      const headingId = `palette-group-${groupIndex}`;
+      wrapper.setAttribute('role', 'group');
+      wrapper.setAttribute('aria-labelledby', headingId);
+      const heading = document.createElement('div');
+      heading.id = headingId;
+      heading.className = GROUP_CLASS;
+      heading.textContent = group.name;
+      const options = document.createElement('ul');
+      options.setAttribute('role', 'none');
+      options.append(
+        ...group.entries.map(({ item, index }) =>
+          createOption(item, index, active),
+        ),
+      );
+      wrapper.append(heading, options);
+      return wrapper;
+    });
+  }
+
+  function showToast(message: string): void {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.dataset['visible'] = '';
+    window.setTimeout(() => delete toast.dataset['visible'], TOAST_MS);
+  }
+
+  if (dialog && input && list && empty && status) {
+    const allItems = JSON.parse(itemsJson) as PaletteItem[];
+    let visible: PaletteItem[] = allItems;
+    let active = 0;
+
+    const render = () => {
+      list.replaceChildren(...createGroups(visible, active));
+      empty.hidden = visible.length > 0;
+      const current = visible[active];
+      if (current) {
+        input.setAttribute('aria-activedescendant', optionId(current));
+        document
+          .getElementById(optionId(current))
+          ?.scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+      status.textContent = `${visible.length} results`;
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      input.value = '';
+      visible = allItems;
+      active = 0;
+      render();
+      dialog.showModal();
+      input.focus();
+    };
+
+    const copyEmail = async () => {
+      try {
+        await navigator.clipboard.writeText(SITE.email);
+        dialog.close();
+        showToast('email address copied');
+      } catch {
+        // Clipboard access can be denied; fall back to the mail client.
+        window.location.assign(`mailto:${SITE.email}`);
+      }
+    };
+
+    const run = async (item: PaletteItem | undefined) => {
+      if (!item) return;
+      if (item.href) {
+        dialog.close();
+        if (item.href.startsWith('http'))
+          window.open(item.href, '_blank', 'noopener');
+        else window.location.assign(item.href);
+      } else if (item.action === 'toggle-theme') {
+        toggleTheme();
+        dialog.close();
+      } else if (item.action === 'copy-email') {
+        await copyEmail();
+      }
+    };
+
+    input.addEventListener('input', () => {
+      visible = filterItems(allItems, input.value);
+      active = 0;
+      render();
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        active =
+          visible.length === 0
+            ? 0
+            : (active + step + visible.length) % visible.length;
+        render();
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        void run(visible[active]);
+      }
+    });
+
+    list.addEventListener('click', (event) => {
+      const option = (event.target as HTMLElement).closest<HTMLElement>(
+        '[role="option"]',
+      );
+      if (option) void run(visible[Number(option.dataset['index'])]);
+    });
+
+    // Close on a backdrop click, but not when a text selection drag ends on the backdrop.
+    let pressedOnBackdrop = false;
+    dialog.addEventListener('pointerdown', (event) => {
+      pressedOnBackdrop = event.target === dialog;
+    });
+    dialog.addEventListener('click', (event) => {
+      if (pressedOnBackdrop && event.target === dialog) dialog.close();
+    });
+
+    const isTyping = (target: EventTarget | null) =>
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+
+    document.addEventListener('keydown', (event) => {
+      const shortcut =
+        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+      if (shortcut) {
+        event.preventDefault();
+        if (dialog.open) dialog.close();
+        else open();
+      } else if (event.key === '/' && !dialog.open && !isTyping(event.target)) {
+        event.preventDefault();
+        open();
+      }
+    });
+
+    document.querySelectorAll('[data-palette-open]').forEach((trigger) => {
+      trigger.addEventListener('click', open);
+    });
+
+    // Show the right modifier key on non-Apple platforms.
+    if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) {
+      document.querySelectorAll('[data-palette-key]').forEach((el) => {
+        el.textContent = 'Ctrl K';
+      });
+    }
+  }
+</script>

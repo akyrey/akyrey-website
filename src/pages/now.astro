@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { NOW_UPDATED } from '../data/site';
+
+const updated = new Date(NOW_UPDATED).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const entries = [
+  { key: 'work', text: 'Leading the backend team at Skiperformance.' },
+  {
+    key: 'shipping',
+    text: 'Getting whimbrel and dunlin to their first releases, signed macOS builds included.',
+  },
+  { key: 'home', text: 'Building saldo, our replacement for Firefly III.' },
+  {
+    key: 'site',
+    text: 'Rebuilt this website from scratch, with Claude as my pair.',
+  },
+  { key: 'life', text: 'Turin, family, and too many side projects.' },
+] as const;
+---
+
+<BaseLayout
+  title="Now"
+  description="What Dario Vogogna is focused on right now."
+>
+  <p class="font-mono text-[0.8125rem] text-muted">
+    <span class="text-accent">$</span> cat now.md
+  </p>
+  <h1
+    class="mt-3 text-5xl font-semibold tracking-[-0.04em] text-ink sm:text-6xl"
+  >
+    Now
+  </h1>
+  <p class="mt-4 font-mono text-xs text-muted">
+    last updated <time datetime={NOW_UPDATED}>{updated}</time> ·
+    <a
+      href="https://nownownow.com/about"
+      class="underline decoration-line underline-offset-4 hover:text-ink"
+      >what is a now page?</a
+    >
+  </p>
+
+  <dl class="mt-10 border-t border-line-strong">
+    {
+      entries.map((entry) => (
+        <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+          <dt class="font-mono text-[0.8125rem] text-muted">{entry.key}</dt>
+          <dd class="text-lg text-ink-soft">{entry.text}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</BaseLayout>

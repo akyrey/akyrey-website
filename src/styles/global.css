@@ -1,0 +1,212 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/* `dark:` matches an explicit dark choice, or a dark OS when nothing is saved. */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not([data-theme='light']),
+      :root:not([data-theme='light']) *
+    ) {
+      @slot;
+    }
+  }
+}
+
+/* ---- Design tokens ------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --bg: #fbfbf9;
+  --surface: #ffffff;
+  --ink: #141414;
+  --ink-soft: #3a3a3a;
+  --muted: #6b6b68;
+  --line: #e4e4df;
+  --line-strong: #141414;
+  --accent: #2b4cff;
+  --accent-ink: #ffffff;
+  --accent-soft: #eef0ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0e0f11;
+    --surface: #16171a;
+    --ink: #ecece8;
+    --ink-soft: #c9c9c4;
+    --muted: #93938e;
+    --line: #26272b;
+    --line-strong: #ecece8;
+    --accent: #8197ff;
+    --accent-ink: #0e0f11;
+    --accent-soft: #1a1f3d;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e0f11;
+  --surface: #16171a;
+  --ink: #ecece8;
+  --ink-soft: #c9c9c4;
+  --muted: #93938e;
+  --line: #26272b;
+  --line-strong: #ecece8;
+  --accent: #8197ff;
+  --accent-ink: #0e0f11;
+  --accent-soft: #1a1f3d;
+}
+
+@theme inline {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+}
+
+/* ---- Base --------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* Cross-document view transitions: page changes fade instead of flashing. */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* ---- Long-form text (project and about pages) --------------------------- */
+@layer components {
+  .prose {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    max-width: 65ch;
+  }
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+  .prose h2 {
+    margin-top: 2.4em;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .prose h2::before {
+    content: '$ ';
+    color: var(--accent);
+  }
+  .prose h2 + * {
+    margin-top: 0.8em;
+  }
+  .prose strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .prose a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+  }
+  .prose a:hover {
+    color: var(--accent);
+  }
+  .prose ul {
+    list-style: none;
+    padding: 0;
+  }
+  .prose ul > li {
+    position: relative;
+    padding-left: 1.4em;
+  }
+  .prose ul > li + li {
+    margin-top: 0.4em;
+  }
+  .prose ul > li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    top: 0.15em;
+  }
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--accent-soft);
+    color: var(--ink);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+  .prose pre {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+  }
+  .prose pre code {
+    background: none;
+    padding: 0;
+  }
+  /* Shiki emits both palettes as variables; pick one per theme. */
+  .prose pre span {
+    color: var(--shiki-light);
+  }
+  :root[data-theme='dark'] .prose pre span {
+    color: var(--shiki-dark);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .prose pre span {
+      color: var(--shiki-dark);
+    }
+  }
+}
